@@ -5,7 +5,7 @@ workers_dev = true
 
 [vars]
 GAME_ORIGIN = "https://lzc-lzc-lzc.github.io"
-BEATAPI_MODEL = "deepseek-v4.1-flash"
+BEATAPI_MODEL = "deepseek-v4.1-flash-free"
 
 [[ratelimits]]
 name = "PLAYER_LIMIT"
