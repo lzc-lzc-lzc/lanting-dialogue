@@ -15,6 +15,7 @@ try{
   called++;
   const body=JSON.parse(opts.body);
   assert.equal(url,'https://direct.beatapi.io/v1/chat/completions');
+  assert.equal(opts.redirect,'manual');
   assert.equal(opts.headers.Authorization,'Bearer mock');
   assert.equal(body.model,'test');
   assert.equal(body.messages[0].role,'system');

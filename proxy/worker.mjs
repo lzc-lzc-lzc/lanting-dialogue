@@ -68,10 +68,11 @@ export default {
       if (!(await env.PLAYER_LIMIT.limit({key:ip})).success || !(await env.GAME_LIMIT.limit({key:'all'})).success) return fail(429);
       stage='provider_connection';
       const response = await fetch(service,{
-        method:'POST',redirect:'error',signal:controller.signal,
+        method:'POST',redirect:'manual',signal:controller.signal,
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
         body:JSON.stringify({model:env.BEATAPI_MODEL,messages,max_tokens:420,stream:false})
       });
+      if(response.status>=300 && response.status<400) return send(502,{error:'provider_redirect'});
       if(response.status===401 || response.status===403) return send(502,{error:'provider_access'});
       if(response.status===429) return fail(429);
       if(!response.ok) return send(502,{error:'provider_http_'+response.status});
