@@ -42,7 +42,9 @@ try{
  }
  assert.equal(called,37);
  globalThis.fetch=async()=>{throw new Error('sensitive upstream details')};
- assert.deepEqual(await (await call(q)).json(),{error:'unavailable'});
+ assert.deepEqual(await (await call(q)).json(),{error:'provider_connection'});
+ assert.deepEqual(await (await call(q,{BEATAPI_API_KEY:'测试'})).json(),{error:'invalid_secret_format'});
+ assert.deepEqual(await (await call(q,{PLAYER_LIMIT:{limit:async()=>{throw Error('test')}}})).json(),{error:'limit_service'});
  globalThis.fetch=async()=>Response.json({error:'secret'},{status:401});
  assert.deepEqual(await (await call(q)).json(),{error:'provider_access'});
  globalThis.fetch=async()=>Response.json({error:'secret'},{status:429});
