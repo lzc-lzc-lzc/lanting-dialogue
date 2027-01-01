@@ -73,7 +73,19 @@ export default {
         body:JSON.stringify({model:env.BEATAPI_MODEL,messages,max_tokens:420,stream:false})
       });
       if(response.status>=300 && response.status<400) return send(502,{error:'provider_redirect'});
-      if(response.status===401 || response.status===403) return send(502,{error:'provider_access'});
+      if(response.status===401 || response.status===403){
+        // Only expose known classifications. Never forward provider messages or identifiers.
+        const detail=(await response.json().catch(()=>null))?.error;
+        const msg=typeof detail?.message==='string'?detail.message:'';
+        let error='provider_http_'+response.status;
+        if(detail?.code==='invalid_api_key'){
+          error=/quota/i.test(msg)?'key_quota':/expired/i.test(msg)?'key_expired':/disabled/i.test(msg)?'key_disabled':'invalid_key';
+        }else if(detail?.code==='missing_api_key') error='missing_key';
+        else if(detail?.code==='forbidden'){
+          error=/\bIP\b/i.test(msg)?'ip_restricted':/model|group/i.test(msg)?'model_restricted':'forbidden';
+        }
+        return send(502,{error});
+      }
       if(response.status===429) return fail(429);
       if(!response.ok) return send(502,{error:'provider_http_'+response.status});
       stage='provider_format';
